@@ -164,9 +164,9 @@
     if (!items.length) { toast("Seu carrinho está vazio"); return; }
     var url = ((CFG.mercadoPago && CFG.mercadoPago.backendUrl) || "").trim();
     if (!url) { toast("Pagamento online ainda não configurado — vamos pelo WhatsApp 💛"); checkoutWhatsApp(); return; }
+    // Só id e quantidade: título e preço são resolvidos no servidor (api/precos.json).
     var payload = { items: items.map(function (i) {
-      var p = byId(i.id);
-      return { id: i.id, title: p ? p.name : i.id, quantity: i.qty, unit_price: p ? p.price : 0 };
+      return { id: i.id, quantity: i.qty };
     }) };
     var span = btn && btn.querySelector("span");
     if (span) { btn.setAttribute("data-label", span.textContent); span.textContent = "Abrindo pagamento…"; }

@@ -1,9 +1,14 @@
-// api/criar-preferencia.js  —  Função Serverless da Vercel
-// Cria um pagamento no Mercado Pago com o VALOR EXATO do carrinho.
+// api/criar-preferencia.js — Função Serverless da Vercel
+// Cria um pagamento no Mercado Pago. O navegador envia apenas { id, quantity };
+// título e preço saem de api/precos.json (gerado pelo generate.py), o que
+// impede que alguém altere o valor pelo DevTools.
 // O checkout do Mercado Pago aceita PIX, cartão (crédito/débito) e boleto.
 // Sem dependências: usa o fetch nativo do Node 18+.
+const PRECOS = require("./precos.json");
+
 module.exports = async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // Em produção restrinja o CORS ao próprio site definindo SITE_URL na Vercel.
+  res.setHeader("Access-Control-Allow-Origin", process.env.SITE_URL || "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(200).end();
@@ -17,14 +22,17 @@ module.exports = async function handler(req, res) {
     const items = Array.isArray(body.items) ? body.items : [];
     if (!items.length) return res.status(400).json({ error: "Carrinho vazio" });
 
-    const cleanItems = items.map(function (i) {
-      return {
-        title: String(i.title || "Peça de crochê").slice(0, 250),
-        quantity: Math.max(1, parseInt(i.quantity, 10) || 1),
-        unit_price: Math.round((Number(i.unit_price) || 0) * 100) / 100,
+    const cleanItems = [];
+    for (const i of items) {
+      const p = PRECOS[String(i.id)];
+      if (!p) return res.status(400).json({ error: "Produto desconhecido: " + String(i.id).slice(0, 60) });
+      cleanItems.push({
+        title: p.title,
+        quantity: Math.min(99, Math.max(1, parseInt(i.quantity, 10) || 1)),
+        unit_price: p.price,
         currency_id: "BRL",
-      };
-    });
+      });
+    }
 
     const SITE = process.env.SITE_URL;
     const preference = { items: cleanItems, statement_descriptor: "ARWEN ANTUNES" };

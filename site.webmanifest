@@ -15,6 +15,11 @@
       "purpose": "any"
     },
     {
+      "src": "img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
       "src": "img/og-cover.png",
       "sizes": "1200x630",
       "type": "image/png"

@@ -341,18 +341,37 @@ try:
         d.line([(0, i), (W, i)], fill=(r, g, b))
     d.ellipse([880, 150, 1140, 410], fill="#B68A63")
     d.ellipse([905, 185, 950, 235], fill="#FFFFFF")
-    try:
-        serif = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-        fb = ImageFont.truetype(serif, 96)
-        fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf", 44)
-        fsmall = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
-    except Exception:
+    fb = fs = fsmall = None
+    for serif, italic, sans in (
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        (r"C:\Windows\Fonts\georgia.ttf", r"C:\Windows\Fonts\georgiai.ttf",
+         r"C:\Windows\Fonts\arial.ttf"),
+    ):
+        try:
+            fb = ImageFont.truetype(serif, 96)
+            fs = ImageFont.truetype(italic, 44)
+            fsmall = ImageFont.truetype(sans, 30)
+            break
+        except Exception:
+            continue
+    if fb is None:
         fb = fs = fsmall = ImageFont.load_default()
     d.text((90, 210), "Arwen Antunes", font=fb, fill="#6F4E37")
     d.text((96, 330), "Ateliê de crochê • feito à mão", font=fs, fill="#B5746A")
     d.text((96, 410), "Amigurumis · Sapatinhos · Lembranças", font=fsmall, fill="#8C6849")
     im.save(os.path.join(IMG, "og-cover.png"), "PNG")
     OG = "img/og-cover.png"
+
+    # apple-touch-icon 180x180 — iOS ignora favicon SVG
+    ic = Image.new("RGB", (180, 180), "#F4EADB")
+    di = ImageDraw.Draw(ic)
+    di.ellipse([30, 30, 150, 150], fill="#B68A63")
+    di.arc([40, 40, 140, 140], 200, 340, fill="#8C6849", width=6)
+    di.arc([40, 52, 140, 152], 170, 310, fill="#8C6849", width=6)
+    di.ellipse([56, 58, 86, 88], fill="#FFFFFF")
+    ic.save(os.path.join(IMG, "apple-touch-icon.png"), "PNG")
 except Exception as e:
     OG = "img/logo.svg"
     print("OG png não gerada (%s) — usando logo.svg" % e)
@@ -364,7 +383,14 @@ write(os.path.join(JS, "products.js"),
       "/* Gerado automaticamente — dados das peças */\nwindow.PRODUCTS = "
       + json.dumps(client, ensure_ascii=False, indent=1) + ";\n")
 
-print("SVGs + products.js OK (%d peças)" % len(PRODUCTS))
+# --- tabela de preços usada pelo servidor (api/criar-preferencia.js):
+#     o preço NUNCA vem do navegador, sempre desta tabela.
+os.makedirs(os.path.join(ROOT, "api"), exist_ok=True)
+precos = {p["id"]: {"title": p["name"], "price": p["price"]} for p in PRODUCTS}
+write(os.path.join(ROOT, "api", "precos.json"),
+      json.dumps(precos, ensure_ascii=False, indent=1) + "\n")
+
+print("SVGs + products.js + api/precos.json OK (%d peças)" % len(PRODUCTS))
 
 # ============================================================================
 #  PÁGINAS HTML + SEO
@@ -420,7 +446,7 @@ def doc_head(title, desc, slug, jsonld, robots="index, follow"):
         f'<meta name="twitter:description" content="{esc(desc)}">\n'
         f'<meta name="twitter:image" content="{og}">\n'
         '<link rel="icon" type="image/svg+xml" href="img/favicon.svg">\n'
-        '<link rel="apple-touch-icon" href="img/favicon.svg">\n'
+        '<link rel="apple-touch-icon" href="img/apple-touch-icon.png">\n'
         '<link rel="manifest" href="site.webmanifest">\n'
         f'{FONTS}\n<link rel="stylesheet" href="css/style.css">\n'
         f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n'
@@ -577,9 +603,8 @@ def value(icon, t, d):
     return (f'<div class="value reveal"><div class="value__icon">{IC[icon]}</div>'
             f'<h3>{t}</h3><p>{d}</p></div>')
 
-def quote(txt, who, ini):
-    return (f'<figure class="quote reveal"><div class="stars">★★★★★</div><p>{esc(txt)}</p>'
-        f'<figcaption class="quote__by"><span class="dot">{ini}</span>{esc(who)}</figcaption></figure>')
+# Depoimentos: quando houver avaliações REAIS de clientes, recrie a seção
+# "Cantinho dos recados" aqui (nunca publique depoimentos inventados).
 
 def byp(pid):
     return next(p for p in PRODUCTS if p["id"] == pid)
@@ -646,15 +671,6 @@ home_body = (
  '<p>Acreditamos no feito à mão como um gesto de carinho — daqueles que duram e viram memória.</p>'
  '<a class="btn btn--ghost" href="sobre.html">Conheça a Arwen</a></div>'
  '</div></section>\n'
- # depoimentos
- '<section class="section section--soft"><div class="container">'
- '<div class="text-center reveal"><span class="eyebrow">quem levou, amou</span>'
- '<h2 class="section-title stitch-underline">Cantinho dos recados</h2></div>'
- '<div class="quotes" style="margin-top:50px">'
- + quote("O ursinho chegou perfeito, mais lindo que nas fotos. Deu pra sentir o capricho em cada ponto!", "Mariana L.", "M")
- + quote("Comprei os sapatinhos para o enxoval e me apaixonei. Delicados e super bem feitos.", "Beatriz S.", "B")
- + quote("As lembrancinhas do chá de bebê encantaram todo mundo. Atendimento super atencioso.", "Carolina M.", "C")
- + '</div></div></section>\n'
  # CTA
  '<section class="section"><div class="container"><div class="cta-band reveal">'
  '<span class="eyebrow" style="color:#E7C3BB">encomendas abertas</span>'
@@ -816,6 +832,22 @@ obrigado_body = (
  '<script>window.addEventListener("load",function(){try{localStorage.removeItem("arwen_cart_v1");}catch(e){}var b=document.getElementById("cartCount");if(b){b.textContent="0";b.classList.remove("is-visible");}});</script>')
 write(os.path.join(ROOT, "obrigado.html"), page("Pedido recebido | Arwen Antunes", "Recebemos o seu pedido com todo o carinho. Obrigada!", "obrigado.html", graph(ORG, WEBSITE), obrigado_body, "index.html", "noindex, follow"))
 
+# ---------- 404 ----------
+nf_body = (
+ '<section class="container"><div class="thanks reveal">'
+ '<img src="img/yarn.svg" alt="Novelo de lã">'
+ '<span class="eyebrow" style="justify-content:center">erro 404</span>'
+ '<h1 class="section-title" style="margin-top:10px">Ops, esse fio se perdeu…</h1>'
+ '<p>A página que você procurou não existe ou mudou de lugar. '
+ 'Mas o ateliê continua aberto — escolha um caminho aí embaixo. 💛</p>'
+ '<div class="hero__cta" style="justify-content:center">'
+ '<a class="btn btn--lg" href="index.html">Voltar ao início</a>'
+ '<a class="btn btn--ghost btn--lg" href="amigurumis.html">Ver as peças</a></div>'
+ '</div></section>')
+write(os.path.join(ROOT, "404.html"), page("Página não encontrada | Arwen Antunes",
+      "Essa página não existe. Volte para a loja de crochê Arwen Antunes.",
+      "404.html", graph(ORG, WEBSITE), nf_body, None, "noindex, follow"))
+
 pages_seo = [("", "1.0"), ("amigurumis.html", "0.9"), ("sapatos.html", "0.9"),
              ("lembrancas.html", "0.9"), ("sobre.html", "0.6"), ("contato.html", "0.6")]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -835,6 +867,7 @@ manifest = {"name": "Arwen Antunes — Ateliê de Crochê", "short_name": "Arwen
     "start_url": "/index.html", "display": "standalone",
     "background_color": "#FAF4EC", "theme_color": "#6F4E37", "lang": "pt-BR",
     "icons": [{"src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+              {"src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
               {"src": "img/og-cover.png", "sizes": "1200x630", "type": "image/png"}]}
 write(os.path.join(ROOT, "site.webmanifest"), json.dumps(manifest, ensure_ascii=False, indent=2))
 

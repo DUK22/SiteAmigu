@@ -1,0 +1,70 @@
+{
+ "ursinho-mel": {
+  "title": "Ursinho Mel",
+  "price": 89.9
+ },
+ "coelhinha-lua": {
+  "title": "Coelhinha Lua",
+  "price": 79.9
+ },
+ "raposinha-canela": {
+  "title": "Raposinha Canela",
+  "price": 95.0
+ },
+ "gatinho-biscoito": {
+  "title": "Gatinho Biscoito",
+  "price": 84.9
+ },
+ "elefantinho-nuvem": {
+  "title": "Elefantinho Nuvem",
+  "price": 99.9
+ },
+ "ursinha-rosa": {
+  "title": "Ursinha Rosa",
+  "price": 92.0
+ },
+ "sapatinho-trancado": {
+  "title": "Sapatinho Trançado",
+  "price": 59.9
+ },
+ "botinha-aconchego": {
+  "title": "Botinha Aconchego",
+  "price": 69.9
+ },
+ "sapatilha-laco": {
+  "title": "Sapatilha Laço",
+  "price": 54.9
+ },
+ "tenis-pompom": {
+  "title": "Tênis Pompom",
+  "price": 64.9
+ },
+ "sandalinha-margarida": {
+  "title": "Sandalinha Margarida",
+  "price": 49.9
+ },
+ "chaveiro-coracao": {
+  "title": "Chaveiro Coração",
+  "price": 19.9
+ },
+ "mini-ursinho": {
+  "title": "Mini Ursinho Lembrança",
+  "price": 24.9
+ },
+ "florzinha-ima": {
+  "title": "Florzinha Ímã",
+  "price": 14.9
+ },
+ "sache-perfumado": {
+  "title": "Sachê Perfumado",
+  "price": 22.9
+ },
+ "marca-pagina": {
+  "title": "Marca-página Trança",
+  "price": 17.9
+ },
+ "kit-maternidade": {
+  "title": "Kit Maternidade (10 un.)",
+  "price": 180.0
+ }
+}
