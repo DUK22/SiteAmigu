@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/criar-preferencia"
+  to = "/.netlify/functions/criar-preferencia"
+  status = 200

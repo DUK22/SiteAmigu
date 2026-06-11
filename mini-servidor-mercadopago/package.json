@@ -1,0 +1,8 @@
+{
+  "name": "arwen-antunes-pagamento",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mini-servidor que cria pagamentos no Mercado Pago para a loja Arwen Antunes.",
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

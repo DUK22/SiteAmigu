@@ -1,0 +1,23 @@
+{
+  "name": "Arwen Antunes — Ateliê de Crochê",
+  "short_name": "Arwen Antunes",
+  "description": "Amigurumis, sapatinhos e lembranças de crochê feitos à mão.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FAF4EC",
+  "theme_color": "#6F4E37",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "img/og-cover.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}
